@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>t3n Mail - بريد مؤقت فاخر</title>
+    <style>
+        :root {
+            --primary-color: #d4af37; /* لون ذهبي */
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        header {
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 5px;
+            border-bottom: 2px solid var(--primary-color);
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 600px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .email-box {
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #333;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+        }
+
+        .email-display {
+            font-size: 1.2rem;
+            background: #000;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            font-family: monospace;
+            margin-bottom: 15px;
+            user-select: all;
+            word-break: break-all;
+        }
+
+        button {
+            background: linear-gradient(45deg, #b8860b, #d4af37);
+            border: none;
+            padding: 10px 25px;
+            color: #000;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .inbox {
+            width: 100%;
+            text-align: right;
+        }
+
+        .inbox h3 {
+            color: var(--primary-color);
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .message-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .message-item {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid #333;
+            padding: 15px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .message-item:hover {
+            background-color: #2a2a2a;
+        }
+
+        .sender {
+            font-weight: bold;
+            color: var(--primary-color);
+            display: block;
+        }
+
+        .subject {
+            font-size: 0.9rem;
+            color: #ccc;
+        }
+
+        .message-content {
+            display: none;
+            background: #252525;
+            padding: 15px;
+            margin-top: 10px;
+            border-radius: 5px;
+            border-right: 3px solid var(--primary-color);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .footer {
+            margin-top: auto;
+            padding: 20px;
+            color: #666;
+            font-size: 0.8rem;
+        }
+        
+        .footer span {
+            color: var(--primary-color);
+        }
+
+        .refresh-status {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>T3N EMAIL</h1>
+        <p style="letter-spacing: 3px; font-size: 0.8rem; color: #888;">LUXURY ANONYMOUS MAIL</p>
+    </header>
+
+    <div class="container">
+        <div class="email-box">
+            <div id="emailAddress" class="email-display">جاري التوليد...</div>
+            <button onclick="copyEmail()">نسخ الإيميل</button>
+            <button onclick="generateNewEmail()" style="background: #333; color: #fff; margin-right: 10px;">تغيير الإيميل</button>
+            <div class="refresh-status" id="status">يتم التحديث تلقائياً كل 5 ثوانٍ</div>
+        </div>
+
+        <div class="inbox">
+            <h3>صندوق الوارد</h3>
+            <ul id="messageList" class="message-list">
+                <li style="padding: 15px; text-align: center; color: #666;">لا توجد رسائل بعد...</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer class="footer">
+        &copy; 2024 الحقوق محفوظة لـ <span>t3n تعن</span>
+    </footer>
+
+    <script>
+        let currentLogin = '';
+        let currentDomain = '';
+
+        // توليد اسم عشوائي
+        function randomString(length) {
+            let result = '';
+            const characters = 'abcdefghijklmnopqrstuvwxyz0123456789';
+            for (let i = 0; i < length; i++) {
+                result += characters.charAt(Math.floor(Math.random() * characters.length));
+            }
+            return result;
+        }
+
+        // إنشاء إيميل جديد
+        function generateNewEmail() {
+            const domains = ["1secmail.com", "1secmail.org", "1secmail.net"];
+            currentLogin = randomString(10);
+            currentDomain = domains[Math.floor(Math.random() * domains.length)];
+            const fullEmail = `${currentLogin}@${currentDomain}`;
+            
+            document.getElementById('emailAddress').innerText = fullEmail;
+            document.getElementById('messageList').innerHTML = '<li style="padding: 15px; text-align: center; color: #666;">لا توجد رسائل بعد...</li>';
+        }
+
+        // نسخ الإيميل
+        function copyEmail() {
+            const emailText = document.getElementById('emailAddress').innerText;
+            navigator.clipboard.writeText(emailText).then(() => {
+                alert('تم نسخ الإيميل بنجاح!');
+            });
+        }
+
+        // جلب الرسائل من API
+        async function checkMail() {
+            if (!currentLogin || !currentDomain) return;
+
+            const url = `https://www.1secmail.com/api/v1/?action=getMessages&login=${currentLogin}&domain=${currentDomain}`;
+            
+            try {
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                const list = document.getElementById('messageList');
+
+                if (data.length > 0) {
+                    list.innerHTML = ''; // مسح القائمة القديمة
+                    
+                    for (const msg of data) {
+                        // جلب محتوى الرسالة
+                        const msgUrl = `https://www.1secmail.com/api/v1/?action=readMessage&login=${currentLogin}&domain=${currentDomain}&id=${msg.id}`;
+                        const msgRes = await fetch(msgUrl);
+                        const msgData = await msgRes.json();
+
+                        const li = document.createElement('li');
+                        li.className = 'message-item';
+                        li.innerHTML = `
+                            <span class="sender">من: ${msg.from}</span>
+                            <span class="subject">الموضوع: ${msg.subject}</span>
+                            <div class="message-content" id="msg-${msg.id}">${msgData.textBody || msgData.body}</div>
+                        `;
+                        
+                        li.onclick = function() {
+                            const content = document.getElementById(`msg-${msg.id}`);
+                            content.style.display = content.style.display === 'block' ? 'none' : 'block';
+                        };
+                        
+                        list.appendChild(li);
+                    }
+                }
+            } catch (error) {
+                console.error("Error fetching mail:", error);
+            }
+        }
+
+        // تشغيل الكود عند التحميل
+        window.onload = function() {
+            generateNewEmail();
+            // تحديث الصندوق كل 5 ثواني
+            setInterval(checkMail, 5000);
+        };
+    </script>
+</body>
+</html>
